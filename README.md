@@ -1,3 +1,5 @@
+> **WHDR Fork Notice:** This fork (`6whdr9/ox_inventory`) adds live WHDR UI Theme (`whdrUiTheme` state bag + KVP) sync and 10 NUI theme presets on top of upstream `v2.48.3` (including Lua 5.5 compatibility). See [WHDR_CHANGELOG.md](./WHDR_CHANGELOG.md) for all changes. Original credits & license: [NOTICE.md](./NOTICE.md) / [LICENSE](./LICENSE).
+
 <div align="center">
 
 # ox_inventory
