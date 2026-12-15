@@ -1,3 +1,4 @@
+import React, { useEffect, useState } from 'react';
 import InventoryComponent from './components/inventory';
 import useNuiEvent from './hooks/useNuiEvent';
 import { Items } from './store/items';
@@ -11,6 +12,8 @@ import DragPreview from './components/utils/DragPreview';
 import { fetchNui } from './utils/fetchNui';
 import { useDragDropManager } from 'react-dnd';
 import KeyPress from './components/utils/KeyPress';
+import { isEnvBrowser } from './utils/misc';
+import { applyWhdrTheme, loadInitialWhdrTheme, WHDR_ACCENTS, WHDR_THEMES, WhdrThemePayload } from './theme/whdrTheme';
 
 debugData([
   {
@@ -90,6 +93,15 @@ debugData([
 const App: React.FC = () => {
   const dispatch = useAppDispatch();
   const manager = useDragDropManager();
+  const [whdrState, setWhdrState] = useState(() => loadInitialWhdrTheme());
+
+  useEffect(() => {
+    setWhdrState(loadInitialWhdrTheme());
+  }, []);
+
+  useNuiEvent<WhdrThemePayload>('setWhdrTheme', (data) => {
+    setWhdrState(applyWhdrTheme(data));
+  });
 
   useNuiEvent<{
     locale: { [key: string]: string };
@@ -115,6 +127,33 @@ const App: React.FC = () => {
       <InventoryComponent />
       <DragPreview />
       <KeyPress />
+      {isEnvBrowser() && (
+        <div className="whdr-dev-bar">
+          <select
+            value={whdrState.theme}
+            onChange={(e) => setWhdrState(applyWhdrTheme({ theme: e.target.value }))}
+            aria-label="WHDR Theme"
+          >
+            {WHDR_THEMES.map((t) => (
+              <option key={t} value={t}>
+                {t}
+              </option>
+            ))}
+          </select>
+          <div className="whdr-dev-swatches">
+            {WHDR_ACCENTS.map((item) => (
+              <button
+                key={item.hex}
+                type="button"
+                title={item.name}
+                className={whdrState.accent === item.hex ? 'active' : undefined}
+                style={{ backgroundColor: item.hex }}
+                onClick={() => setWhdrState(applyWhdrTheme({ accent: item.hex }))}
+              />
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -1621,9 +1621,25 @@ RegisterNetEvent('ox_inventory:viewInventory', function(left, right)
 	})
 end)
 
+local function sendWhdrTheme(themeTbl)
+	local stateTheme = themeTbl or LocalPlayer.state.whdrUiTheme
+	local theme = (type(stateTheme) == 'table' and stateTheme.theme) or GetResourceKvpString('whdr_ui_theme') or 'dark'
+	local accent = (type(stateTheme) == 'table' and stateTheme.accent) or GetResourceKvpString('whdr_ui_accent') or '#3b82f6'
+	SendNUIMessage({
+		action = 'setWhdrTheme',
+		data = { theme = theme, accent = accent }
+	})
+end
+
 RegisterNUICallback('uiLoaded', function(_, cb)
 	client.uiLoaded = true
+	sendWhdrTheme()
 	cb(1)
+end)
+
+AddStateBagChangeHandler('whdrUiTheme', ('player:%s'):format(GetPlayerServerId(PlayerId())), function(_, _, value)
+	if type(value) ~= 'table' or not client.uiLoaded then return end
+	sendWhdrTheme(value)
 end)
 
 RegisterNUICallback('getItemData', function(itemName, cb)
